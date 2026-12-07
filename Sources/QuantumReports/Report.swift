@@ -1,7 +1,7 @@
 /// Something that presents simulation results: a title, a state's amplitudes, measurement counts.
 ///
-/// `BasicReport` is the built-in implementation. To write your own (Markdown, CSV, JSON, a UI…),
-/// conform to this protocol and build it with the public tools:
+/// Built-in implementations: `BasicReport` (box tables with histograms) and `MarkdownReport`.
+/// To write your own (CSV, JSON, a UI…), conform to this protocol and build it with the public tools:
 ///
 /// - Data, already computed: `QuantumState.amplitudeEntries(threshold:)`, `CountEntry.entries(from:)`.
 /// - Formatting: `ReportFormat.number`, `.complex`, `.ket`, `.bar`.
@@ -9,10 +9,10 @@
 /// - Destination: `ReportOutput` (standard output, a `ReportBuffer`, or your own closure).
 ///
 /// ```swift
-/// struct MarkdownReport: Report {
+/// struct BulletListReport: Report {
 ///     var output: ReportOutput = .standardOutput
 ///
-///     func section(_ title: String) { output.write("## \(title)") }
+///     func section(_ title: String) { output.write("# \(title)") }
 ///
 ///     func amplitudes(_ state: QuantumState) {
 ///         for entry in state.amplitudeEntries() {

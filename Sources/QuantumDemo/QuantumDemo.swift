@@ -65,5 +65,12 @@ struct Demo {
         // 8. Export to OpenQASM to run it on real hardware (e.g. IBM Quantum).
         report.section("8. OpenQASM 3 for the Grover circuit")
         print(grover.qasm)
+
+        // 9. The same Bell results through another report: same calls, different format.
+        report.section("9. Bell state as Markdown (MarkdownReport)")
+        let markdown: some Report = MarkdownReport()
+        markdown.section("Bell state")
+        markdown.amplitudes(bell.run())
+        markdown.counts(bell.run().sample(shots: 1000))
     }
 }

@@ -34,8 +34,8 @@ swift test
 | Target | Kind | What it holds |
 |--------|------|---------------|
 | `Quantum` | Library | The simulator: state, gates, DSL, sampling, OpenQASM export, Grover blocks |
-| `QuantumReports` | Library | The `Report` protocol, `BasicReport`, and the tools to build your own. Re-exports `Quantum` |
-| `QuantumDemo` | Executable | Examples printed with `BasicReport` |
+| `QuantumReports` | Library | The `Report` protocol, `BasicReport`, `MarkdownReport`, and the tools to build your own. Re-exports `Quantum` |
+| `QuantumDemo` | Executable | Examples printed with `BasicReport`, and the Bell state again with `MarkdownReport` |
 | `QuantumTests` | Tests | Simulator tests, using only the public API (`import Quantum`) |
 | `QuantumReportsTests` | Tests | Report tests, using only the public API (`import QuantumReports`) |
 
@@ -123,6 +123,25 @@ report.counts(bell.run().sample(shots: 1000))  // table: Outcome | Count | Frequ
 | `histogramWidth` | `30` | Maximum length of a histogram bar |
 | `tableStyle` | `.automatic` | `.automatic` uses TabularData where available; `.plain` gives the same box tables everywhere |
 
+`MarkdownReport` writes the same results as GitHub-flavored Markdown (a `##` heading per section and a table per result), ready to paste into a README, an issue or a notebook:
+
+```swift
+let markdown = MarkdownReport()          // or MarkdownReport(output: buffer.output)
+markdown.section("Bell state")
+markdown.counts(bell.run().sample(shots: 1000))
+```
+
+```markdown
+## Bell state
+
+| Outcome | Count | Frequency |
+|:--|--:|--:|
+| 00 | 492 | 0.492 |
+| 11 | 508 | 0.508 |
+```
+
+Every report takes the same arguments, so switching formats is a one-line change.
+
 ### Writing your own report
 
 Conform to `Report` (three methods: `section`, `amplitudes`, `counts`) and build it with these tools:
@@ -136,11 +155,11 @@ Conform to `Report` (three methods: `section`, `amplitudes`, `counts`) and build
 | Destination | `ReportOutput`: `.standardOutput`, `ReportBuffer().output`, or `ReportOutput { line in … }` |
 
 ```swift
-struct MarkdownReport: Report {
+struct BulletListReport: Report {
     var output: ReportOutput = .standardOutput
 
     func section(_ title: String) {
-        output.write("## \(title)")
+        output.write("# \(title)")
     }
 
     func amplitudes(_ state: QuantumState) {
@@ -157,7 +176,7 @@ struct MarkdownReport: Report {
 }
 ```
 
-Code written against `some Report` works with any of them, and `ReportBuffer` captures the text so you can test your report.
+Code written against `some Report` works with any of them, and `ReportBuffer` captures the text so you can test your report. For a complete reference, read `Sources/QuantumReports/MarkdownReport.swift`: it uses only these public tools.
 
 ## Validation
 

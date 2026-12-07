@@ -2,19 +2,17 @@ import Testing
 import QuantumReports
 
 /// A report written from scratch, only with the public tools: this is what a user of the
-/// library would do to get Markdown instead of box tables.
-struct MarkdownReport: Report {
+/// library would do to get a format the built-in reports do not offer.
+struct BulletListReport: Report {
     let output: ReportOutput
 
     func section(_ title: String) {
-        output.write("## \(title)")
+        output.write("# \(title)")
     }
 
     func amplitudes(_ state: QuantumState) {
-        output.write("| State | Probability |")
-        output.write("|---|---|")
         for entry in state.amplitudeEntries() {
-            output.write("| \(ReportFormat.ket(entry.bits)) | \(ReportFormat.number(entry.probability)) |")
+            output.write("- \(ReportFormat.ket(entry.bits)): \(ReportFormat.number(entry.probability))")
         }
     }
 
@@ -40,13 +38,11 @@ private func describeBell(with report: some Report) {
 struct CustomReportTests {
     @Test func reportBuiltFromScratchWorksThroughTheProtocol() {
         let buffer = ReportBuffer()
-        describeBell(with: MarkdownReport(output: buffer.output))
+        describeBell(with: BulletListReport(output: buffer.output))
         #expect(buffer.text == """
-            ## Bell
-            | State | Probability |
-            |---|---|
-            | |00⟩ | 0.5 |
-            | |11⟩ | 0.5 |
+            # Bell
+            - |00⟩: 0.5
+            - |11⟩: 0.5
             - 00: 2
             - 11: 1
 
