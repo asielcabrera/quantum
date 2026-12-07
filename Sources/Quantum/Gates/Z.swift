@@ -5,5 +5,5 @@
 public struct Z: CircuitComponent, Sendable {
     public let qubit: Int
     public init(_ qubit: Int) { self.qubit = qubit }
-    public var gates: [Gate] { [.single(name: "z", matrix: Matrices.z, target: qubit)] }
+    public var gates: [Gate] { [.single(name: "z", matrix: GateMatrices.z, target: qubit)] }
 }

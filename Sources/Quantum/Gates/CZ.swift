@@ -12,6 +12,6 @@ public struct CZ: CircuitComponent, Sendable {
         self.target = target
     }
     public var gates: [Gate] {
-        [.controlled(name: "cz", matrix: Matrices.z, control: control, target: target)]
+        [.controlled(name: "cz", matrix: GateMatrices.z, control: control, target: target)]
     }
 }

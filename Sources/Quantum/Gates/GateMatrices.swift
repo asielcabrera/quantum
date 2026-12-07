@@ -1,5 +1,5 @@
 /// Matrices of the standard single-qubit gates.
-public enum Matrices {
+public enum GateMatrices {
     /// 1/√2, the factor that splits probability into equal halves.
     public static let r = 1 / 2.0.squareRoot()
 

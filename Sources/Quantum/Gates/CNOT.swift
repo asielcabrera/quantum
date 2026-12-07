@@ -20,6 +20,6 @@ public struct CNOT: CircuitComponent, Sendable {
         self.target = target
     }
     public var gates: [Gate] {
-        [.controlled(name: "cx", matrix: Matrices.x, control: control, target: target)]
+        [.controlled(name: "cx", matrix: GateMatrices.x, control: control, target: target)]
     }
 }
