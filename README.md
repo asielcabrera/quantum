@@ -17,9 +17,10 @@ print(bell.qasm)                  // OpenQASM 3 program
 
 ## Quick path
 
-1. Add the package and depend on the `Quantum` product.
+1. Add the package and depend on the `Quantum` product (or `QuantumReports` if you also want reports).
 2. `import Quantum` and build a `Circuit { … }`.
 3. Call `run()` for exact amplitudes, `sample(shots:)` for measurements, or `qasm` to export.
+4. To present results, `import QuantumReports` and use `BasicReport` or [write your own](#writing-your-own-report).
 
 To see every example in action:
 
@@ -32,10 +33,22 @@ swift test
 
 | Target | Kind | What it holds |
 |--------|------|---------------|
-| `Quantum` | Library | State, gates, DSL, sampling, OpenQASM export, Grover blocks |
-| `QuantumDemo` | Executable | Examples printed as tables (TabularData on Apple platforms, plain text elsewhere) |
-| `QuantumTests` | Tests | Library tests, using only the public API (`import Quantum`) |
-| `QuantumDemoTests` | Tests | Table and formatting tests |
+| `Quantum` | Library | The simulator: state, gates, DSL, sampling, OpenQASM export, Grover blocks |
+| `QuantumReports` | Library | The `Report` protocol, `BasicReport`, and the tools to build your own. Re-exports `Quantum` |
+| `QuantumDemo` | Executable | Examples printed with `BasicReport` |
+| `QuantumTests` | Tests | Simulator tests, using only the public API (`import Quantum`) |
+| `QuantumReportsTests` | Tests | Report tests, using only the public API (`import QuantumReports`) |
+
+Inside `Sources/Quantum`, folders follow the domain:
+
+| Folder | Contents |
+|--------|----------|
+| `Math/` | `Complex`, `Matrix2` |
+| `Gates/` | `Gate`, `GateMatrices`, `H`, `X`, `Z`, `S`, `CNOT`, `CZ` and their aliases |
+| `Circuits/` | `Circuit`, `Block`, the `CircuitBuilder` DSL and `CircuitComponent` |
+| `Simulation/` | `QuantumState`, sampling, `Bits` |
+| `Export/` | OpenQASM 3 export |
+| `Algorithms/` | `Grover2` |
 
 ## Concepts in 30 seconds
 
@@ -90,6 +103,61 @@ To create your own gate, conform to `CircuitComponent` and return its `gates`.
 | `state.sample(shots: 1000)` | Counts per outcome, e.g. `["00": 507, "11": 493]` |
 | `state.sample(shots: 1000, readoutError: 0.03)` | Same, with a 3% chance of misreading each bit (hardware noise) |
 | `state.sample(shots: 1000, using: &generator)` | Reproducible results with a seeded `RandomNumberGenerator` |
+
+## Reports
+
+`QuantumReports` presents results. `import QuantumReports` is enough: it re-exports `Quantum`.
+
+```swift
+import QuantumReports
+
+let report = BasicReport()
+report.section("Bell state")
+report.amplitudes(bell.run())                  // table: State | Amplitude | Probability
+report.counts(bell.run().sample(shots: 1000))  // table: Outcome | Count | Frequency | Histogram
+```
+
+| `BasicReport` option | Default | Effect |
+|----------------------|---------|--------|
+| `output` | `.standardOutput` | Where the text goes (see `ReportOutput`) |
+| `histogramWidth` | `30` | Maximum length of a histogram bar |
+| `tableStyle` | `.automatic` | `.automatic` uses TabularData where available; `.plain` gives the same box tables everywhere |
+
+### Writing your own report
+
+Conform to `Report` (three methods: `section`, `amplitudes`, `counts`) and build it with these tools:
+
+| Need | Tool |
+|------|------|
+| Amplitudes, already filtered and labeled | `state.amplitudeEntries()` → `[AmplitudeEntry]` (`index`, `bits`, `amplitude`, `probability`) |
+| Counts, sorted with frequencies | `CountEntry.entries(from: counts)` → `[CountEntry]` (`outcome`, `count`, `frequency`) |
+| Formatting | `ReportFormat.number`, `.complex`, `.ket`, `.bar(fraction:width:)` |
+| Tables | `Table`, `Cell`, `TableRenderer.render(_:style:)` |
+| Destination | `ReportOutput`: `.standardOutput`, `ReportBuffer().output`, or `ReportOutput { line in … }` |
+
+```swift
+struct MarkdownReport: Report {
+    var output: ReportOutput = .standardOutput
+
+    func section(_ title: String) {
+        output.write("## \(title)")
+    }
+
+    func amplitudes(_ state: QuantumState) {
+        for entry in state.amplitudeEntries() {
+            output.write("- \(ReportFormat.ket(entry.bits)): \(ReportFormat.number(entry.probability))")
+        }
+    }
+
+    func counts(_ counts: [String: Int]) {
+        for entry in CountEntry.entries(from: counts) {
+            output.write("- \(entry.outcome): \(entry.count)")
+        }
+    }
+}
+```
+
+Code written against `some Report` works with any of them, and `ReportBuffer` captures the text so you can test your report.
 
 ## Validation
 

@@ -1,24 +1,26 @@
-// Example program for the `Quantum` library.
+// Example program for the `Quantum` and `QuantumReports` libraries.
 //
 // Run:  swift run QuantumDemo
 //
 // Bit convention: qubit 0 is the least significant bit and is written
 // on the right ("q1q0"), as in Qiskit.
 
-import Quantum
+import QuantumReports
 
 @main
 struct Demo {
     static func main() {
         print("Tables rendered with: \(TableRenderer.backendName)")
+        // Any `Report` works here; swap in your own to change the output format.
+        let report: some Report = BasicReport()
 
         // 1. Interference: one H creates superposition; a second H undoes it,
         //    because the |1⟩ amplitudes cancel out (+0.5 − 0.5 = 0).
-        Report.section("1. One H: superposition")
-        Report.amplitudes(Circuit(qubits: 1) { H(0) }.run())
+        report.section("1. One H: superposition")
+        report.amplitudes(Circuit(qubits: 1) { H(0) }.run())
 
-        Report.section("2. Two H: interference, back to |0⟩")
-        Report.amplitudes(Circuit(qubits: 1) {
+        report.section("2. Two H: interference, back to |0⟩")
+        report.amplitudes(Circuit(qubits: 1) {
             H(0)
             H(0)
         }.run())
@@ -28,14 +30,14 @@ struct Demo {
             H(0)
             CNOT(0, 1)
         }
-        Report.section("3. Bell state: amplitudes")
-        Report.amplitudes(bell.run())
+        report.section("3. Bell state: amplitudes")
+        report.amplitudes(bell.run())
 
-        Report.section("4. Bell state: 1000 shots (ideal simulator)")
-        Report.counts(bell.run().sample(shots: 1000))
+        report.section("4. Bell state: 1000 shots (ideal simulator)")
+        report.counts(bell.run().sample(shots: 1000))
 
-        Report.section("5. Bell state: 1000 shots with 3% readout noise")
-        Report.counts(bell.run().sample(shots: 1000, readoutError: 0.03))
+        report.section("5. Bell state: 1000 shots with 3% readout noise")
+        report.counts(bell.run().sample(shots: 1000, readoutError: 0.03))
 
         // 6. GHZ: 3-qubit entanglement, using a loop inside the DSL.
         let ghz = Circuit(qubits: 3) {
@@ -44,8 +46,8 @@ struct Demo {
                 CNOT(0, q)
             }
         }
-        Report.section("6. 3-qubit GHZ: only 000 or 111")
-        Report.counts(ghz.run().sample(shots: 1000))
+        report.section("6. 3-qubit GHZ: only 000 or 111")
+        report.counts(ghz.run().sample(shots: 1000))
 
         // 7. Grover over 4 items: finds the marked one in a single iteration.
         //    The − sign in the result is a "global phase": it changes no probability.
@@ -56,12 +58,12 @@ struct Demo {
             Grover2.oracle(marking: target)
             Grover2.diffusion()
         }
-        Report.section("7. Grover searching for |\(Bits.string(target, width: 2))⟩")
-        Report.amplitudes(grover.run())
-        Report.counts(grover.run().sample(shots: 1000))
+        report.section("7. Grover searching for |\(Bits.string(target, width: 2))⟩")
+        report.amplitudes(grover.run())
+        report.counts(grover.run().sample(shots: 1000))
 
         // 8. Export to OpenQASM to run it on real hardware (e.g. IBM Quantum).
-        Report.section("8. OpenQASM 3 for the Grover circuit")
+        report.section("8. OpenQASM 3 for the Grover circuit")
         print(grover.qasm)
     }
 }
