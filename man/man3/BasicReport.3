@@ -1,0 +1,79 @@
+.Dd December 7, 2026
+.Dt BASICREPORT 3
+.Os
+.Sh NAME
+.Nm BasicReport
+.Nd report with box tables and histograms
+.Sh SYNOPSIS
+.Sy import QuantumReports
+.Bd -literal -offset indent
+struct BasicReport: Report {
+    var output: ReportOutput
+    var histogramWidth: Int
+    var tableStyle: TableRenderer.Style
+
+    init(output: ReportOutput = .standardOutput,
+         histogramWidth: Int = 30,
+         tableStyle: TableRenderer.Style = .automatic)
+
+    func amplitudesTable(_ state: QuantumState) -> Table
+    func countsTable(_ counts: [String: Int]) -> Table
+}
+.Ed
+.Sh DESCRIPTION
+.Nm
+is the default
+.Xr Report 3 .
+.Bl -tag -width "amplitudes(_:)"
+.It Fn section title
+Writes a blank line and the title followed by a horizontal rule.
+.It Fn amplitudes state
+Writes a table with the columns State, Amplitude and Probability, one row
+per basis state with non-zero probability.
+.It Fn counts counts
+Writes a table with the columns Outcome, Count, Frequency and Histogram, one
+row per outcome sorted by its bits.
+.El
+.Pp
+.Fn amplitudesTable
+and
+.Fn countsTable
+return those tables without writing them, to reuse or render them elsewhere.
+.Ss Options
+.Bl -tag -width "histogramWidth"
+.It Va output
+Where the text goes.
+Default:
+.Sy .standardOutput .
+.It Va histogramWidth
+Length, in characters, of a bar at frequency 1.
+Default: 30.
+.It Va tableStyle
+.Sy .automatic
+uses TabularData where available, which also prints a row-index column and a
+row count;
+.Sy .plain
+draws the same box-drawing table on every platform.
+Default:
+.Sy .automatic .
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+let report = BasicReport(tableStyle: .plain)
+report.section("Bell")
+report.counts(["00": 1, "11": 3])
+.Ed
+prints:
+.Bd -literal -offset indent
+── Bell ──────────────────────────────────────────────
+┌─────────┬───────┬───────────┬────────────────────────┐
+│ Outcome │ Count │ Frequency │ Histogram              │
+├─────────┼───────┼───────────┼────────────────────────┤
+│ 00      │     1 │      0.25 │ ███████                │
+│ 11      │     3 │      0.75 │ ██████████████████████ │
+└─────────┴───────┴───────────┴────────────────────────┘
+.Ed
+.Sh SEE ALSO
+.Xr MarkdownReport 3 ,
+.Xr QuantumReports 3 ,
+.Xr Report 3

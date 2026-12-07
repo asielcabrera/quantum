@@ -1,0 +1,89 @@
+.Dd December 7, 2026
+.Dt REPORT 3
+.Os
+.Sh NAME
+.Nm Report
+.Nd protocol for presenting quantum simulation results
+.Sh SYNOPSIS
+.Sy import QuantumReports
+.Bd -literal -offset indent
+protocol Report {
+    func section(_ title: String)
+    func amplitudes(_ state: QuantumState)
+    func counts(_ counts: [String: Int])
+}
+.Ed
+.Sh DESCRIPTION
+A
+.Nm
+presents the results of a simulation.
+Code written against
+.Ql some Report
+works with any implementation, so changing the output format is a one-line
+change.
+.Bl -tag -width "amplitudes(_:)"
+.It Fn section title
+Starts a new part of the report.
+.It Fn amplitudes state
+Presents the amplitudes of a
+.Xr QuantumState 3 .
+.It Fn counts counts
+Presents measurement counts, as returned by
+.Fn QuantumState.sample .
+.El
+.Pp
+The library ships
+.Xr BasicReport 3
+and
+.Xr MarkdownReport 3 .
+.Ss Writing your own report
+Conform to
+.Nm
+and build the output with the public tools described in
+.Xr QuantumReports 3 :
+the entries hold the data already computed,
+.Sy ReportFormat
+formats it, and
+.Sy ReportOutput
+decides where it goes.
+Taking a
+.Sy ReportOutput
+as a property lets you capture the text with a
+.Sy ReportBuffer
+in tests.
+.Sh EXAMPLES
+A report that writes bullet lists:
+.Bd -literal -offset indent
+struct BulletListReport: Report {
+    var output: ReportOutput = .standardOutput
+
+    func section(_ title: String) {
+        output.write("# " + title)
+    }
+
+    func amplitudes(_ state: QuantumState) {
+        for entry in state.amplitudeEntries() {
+            output.write("- " + ReportFormat.ket(entry.bits) + ": "
+                + ReportFormat.number(entry.probability))
+        }
+    }
+
+    func counts(_ counts: [String: Int]) {
+        for entry in CountEntry.entries(from: counts) {
+            output.write("- " + entry.outcome + ": " + String(entry.count))
+        }
+    }
+}
+.Ed
+.Pp
+Testing it:
+.Bd -literal -offset indent
+let buffer = ReportBuffer()
+let report = BulletListReport(output: buffer.output)
+report.counts(["00": 2, "11": 1])
+buffer.text        // "- 00: 2\en- 11: 1\en"
+.Ed
+.Sh SEE ALSO
+.Xr BasicReport 3 ,
+.Xr MarkdownReport 3 ,
+.Xr QuantumReports 3

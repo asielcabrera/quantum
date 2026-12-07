@@ -1,0 +1,106 @@
+.Dd December 7, 2026
+.Dt QUANTUM 3
+.Os
+.Sh NAME
+.Nm Quantum
+.Nd state-vector quantum simulator for Swift
+.Sh SYNOPSIS
+.Sy import Quantum
+.Bd -literal -offset indent
+let bell = Circuit(qubits: 2) {
+    H(0)
+    CNOT(0, 1)
+}
+let state = bell.run()
+state.probabilities              // about [0.5, 0.0, 0.0, 0.5]
+state.sample(shots: 1000)        // ["00": 507, "11": 493]
+bell.qasm                        // OpenQASM 3 program
+.Ed
+.Sh DESCRIPTION
+The
+.Nm
+library simulates small quantum circuits exactly, by storing one complex
+amplitude per basis state.
+It has no dependencies beyond the Swift standard library.
+.Pp
+A typical program builds a
+.Xr Circuit 3
+with the gate DSL, runs it to get a
+.Xr QuantumState 3 ,
+and then reads its amplitudes, samples measurements, or exports the circuit to
+OpenQASM 3.
+To present results, use
+.Xr QuantumReports 3 .
+.Ss Concepts
+.Bl -tag -width "a|0⟩ + b|1⟩"
+.It |0\[u27E9], |1\[u27E9]
+Ket notation: a qubit whose value is 0 or 1.
+.It a|0\[u27E9] + b|1\[u27E9]
+A superposition.
+.Va a
+and
+.Va b
+are the
+.Em amplitudes ,
+complex numbers.
+.It |a|^2
+The probability of measuring that state (Born rule).
+.It |10\[u27E9]
+Several qubits: qubit 1 is 1 and qubit 0 is 0.
+.El
+.Ss Bit convention
+Qubit 0 is the least significant bit and is written on the right, as in
+Qiskit.
+With
+.Va n
+qubits, the state holds 2^n amplitudes, and
+.Ql amplitudes[i]
+belongs to the basis state written by
+.Ql Bits.string(i, width: n) .
+.Ss Types
+.Bl -tag -width "QuantumState"
+.It Circuit
+A list of gates on a number of qubits, built with a SwiftUI-style DSL.
+See
+.Xr Circuit 3 .
+.It QuantumState
+The amplitudes of all basis states; applies gates and samples measurements.
+See
+.Xr QuantumState 3 .
+.It Gates
+.Sy H , X , Z , S , CNOT , CZ ,
+their descriptive aliases, and the
+.Sy Gate
+enum they produce.
+See
+.Xr Gate 3 .
+.It Grover2
+Oracle and diffusion blocks of Grover's algorithm for 2 qubits.
+See
+.Xr Grover2 3 .
+.It Complex
+A complex number with
+.Va re ,
+.Va im ,
+.Sy + ,
+.Sy *
+and
+.Va probability
+(its squared magnitude).
+.It Bits
+.Fn Bits.string value width
+writes a basis-state index in binary, qubit 0 on the right.
+.El
+.Sh ERRORS
+Invalid input stops the program with a precondition failure that explains the
+problem, instead of producing a wrong result: a qubit index outside
+.Ql 0..<qubits ,
+a controlled gate whose control and target are the same qubit, fewer than 1
+qubit, a negative number of shots, or a readout error outside 0...1.
+.Sh SEE ALSO
+.Xr QuantumDemo 1 ,
+.Xr Circuit 3 ,
+.Xr Gate 3 ,
+.Xr Grover2 3 ,
+.Xr QuantumReports 3 ,
+.Xr QuantumState 3

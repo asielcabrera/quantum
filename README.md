@@ -10,7 +10,7 @@ let bell = Circuit(qubits: 2) {
     CNOT(0, 1)    // entanglement
 }
 
-bell.run().probabilities          // [0.5, 0.0, 0.0, 0.5] → only |00⟩ or |11⟩
+bell.run().probabilities          // ≈ [0.5, 0.0, 0.0, 0.5] → only |00⟩ or |11⟩
 bell.run().sample(shots: 1000)    // ["00": 507, "11": 493]
 print(bell.qasm)                  // OpenQASM 3 program
 ```
@@ -28,6 +28,27 @@ To see every example in action:
 swift run QuantumDemo
 swift test
 ```
+
+## Man pages
+
+Reference pages live in `man/`, in mdoc format:
+
+| Section | Pages |
+|---------|-------|
+| 1 | `QuantumDemo` |
+| 3 | `Quantum`, `Circuit`, `QuantumState`, `Gate`, `Grover2`, `QuantumReports`, `Report`, `BasicReport`, `MarkdownReport` |
+
+Each gate, alias and circuit type also has its own name, so `man 3 CNOT` opens `Gate` and `man 3 Block` opens `Circuit`.
+
+```bash
+man -M "$PWD/man" 1 QuantumDemo       # read without installing
+man -M "$PWD/man" 3 Circuit
+
+export MANPATH="$PWD/man:$(manpath)"   # or add them to your manual path
+man 3 QuantumState
+```
+
+> Pass an absolute path to `-M`: macOS `man` changes into the manual directory before reading the page, so a relative path such as `./man` is not found.
 
 ## Package layout
 

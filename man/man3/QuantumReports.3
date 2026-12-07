@@ -1,0 +1,108 @@
+.Dd December 7, 2026
+.Dt QUANTUMREPORTS 3
+.Os
+.Sh NAME
+.Nm QuantumReports
+.Nd present quantum simulation results, and tools to build your own reports
+.Sh SYNOPSIS
+.Sy import QuantumReports
+.Bd -literal -offset indent
+let report = BasicReport()
+report.section("Bell state")
+report.amplitudes(bell.run())
+report.counts(bell.run().sample(shots: 1000))
+.Ed
+.Sh DESCRIPTION
+The
+.Nm
+library turns simulation results into text.
+It re-exports
+.Xr Quantum 3 ,
+so
+.Sy import QuantumReports
+is the only import a program needs.
+.Pp
+Every report conforms to the
+.Xr Report 3
+protocol.
+Two are built in:
+.Bl -tag -width "MarkdownReport"
+.It BasicReport
+Box tables for amplitudes and counts, with a histogram bar per outcome.
+See
+.Xr BasicReport 3 .
+.It MarkdownReport
+GitHub-flavored Markdown headings and tables.
+See
+.Xr MarkdownReport 3 .
+.El
+.Ss Tools for your own reports
+.Bl -tag -width "ReportOutput"
+.It AmplitudeEntry
+.Fn state.amplitudeEntries threshold
+returns the basis states whose probability is above
+.Va threshold
+(by default, every state that is not zero up to rounding errors), in index
+order.
+Each entry has
+.Va index ,
+.Va bits ,
+.Va amplitude
+and
+.Va probability .
+Pass a negative threshold to list every state.
+.It CountEntry
+.Fn CountEntry.entries from
+converts the dictionary returned by
+.Fn sample
+into entries sorted by outcome, each with
+.Va outcome ,
+.Va count
+and
+.Va frequency .
+The total comes from the counts themselves.
+.It ReportFormat
+.Fn ReportFormat.number x
+rounds to 3 decimals;
+.Fn ReportFormat.complex z
+writes a complex number such as
+.Ql 0.5-0.5i ;
+.Fn ReportFormat.ket bits
+writes
+.Ql |01\[u27E9] ;
+.Fn ReportFormat.bar fraction width
+draws a bar of
+.Ql \[u2588]
+characters, rounded down.
+.It Table , Cell
+A backend-neutral table: column names and rows of typed cells
+.Pq Sy .text , .integer , .decimal .
+Every row needs one cell per column.
+.It TableRenderer
+.Fn TableRenderer.render table style
+draws a table as text.
+Style
+.Sy .automatic
+uses TabularData where available and plain text elsewhere;
+.Sy .plain
+draws the same box-drawing table on every platform.
+.Va TableRenderer.backendName
+names the backend that
+.Sy .automatic
+uses.
+.It ReportOutput
+Where a report writes, one line at a time:
+.Sy .standardOutput ,
+the
+.Va output
+of a
+.Sy ReportBuffer ,
+which collects the text in memory, or any closure
+.Ql ReportOutput { line in ... } .
+.El
+.Sh SEE ALSO
+.Xr QuantumDemo 1 ,
+.Xr BasicReport 3 ,
+.Xr MarkdownReport 3 ,
+.Xr Quantum 3 ,
+.Xr Report 3

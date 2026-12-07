@@ -1,0 +1,116 @@
+.Dd December 7, 2026
+.Dt GATE 3
+.Os
+.Sh NAME
+.Nm Gate ,
+.Nm H ,
+.Nm X ,
+.Nm Z ,
+.Nm S ,
+.Nm CNOT ,
+.Nm CZ ,
+.Nm GateMatrices
+.Nd quantum gates and their descriptive aliases
+.Sh SYNOPSIS
+.Sy import Quantum
+.Bd -literal -offset indent
+H(_ qubit: Int)                 // alias Superpose
+X(_ qubit: Int)                 // alias BitFlip
+Z(_ qubit: Int)                 // alias PhaseFlip
+S(_ qubit: Int)                 // alias QuarterPhase
+CNOT(_ control: Int, _ target: Int)   // alias ControlledFlip
+CZ(_ control: Int, _ target: Int)     // alias ControlledPhaseFlip
+
+enum Gate {
+    case single(name: String, matrix: Matrix2, target: Int)
+    case controlled(name: String, matrix: Matrix2, control: Int, target: Int)
+}
+.Ed
+.Sh DESCRIPTION
+Each gate is a
+.Sy CircuitComponent
+that can be written inside a
+.Xr Circuit 3
+body.
+Every gate has its standard name and a descriptive alias; both are the same
+type, so they can be mixed.
+The standard names are the vocabulary of textbooks, Qiskit and OpenQASM.
+.Bl -tag -width "CNOT(c, t)"
+.It Fn H qubit
+Hadamard, alias
+.Sy Superpose .
+Puts the qubit into a 50/50 superposition:
+|0\[u27E9] becomes 0.707|0\[u27E9] + 0.707|1\[u27E9].
+Applied twice, it undoes itself.
+OpenQASM name:
+.Ql h .
+.It Fn X qubit
+Quantum NOT, alias
+.Sy BitFlip .
+Swaps |0\[u27E9] and |1\[u27E9].
+OpenQASM name:
+.Ql x .
+.It Fn Z qubit
+Phase flip, alias
+.Sy PhaseFlip .
+Flips the sign of |1\[u27E9]; probabilities do not change.
+OpenQASM name:
+.Ql z .
+.It Fn S qubit
+Quarter-turn phase, alias
+.Sy QuarterPhase .
+Multiplies |1\[u27E9] by
+.Em i .
+Two S gates equal one Z.
+OpenQASM name:
+.Ql s .
+.It Fn CNOT control target
+Controlled NOT, alias
+.Sy ControlledFlip .
+Flips
+.Va target
+only when
+.Va control
+is 1.
+With the control in superposition, the qubits become entangled.
+OpenQASM name:
+.Ql cx .
+.It Fn CZ control target
+Controlled Z, alias
+.Sy ControlledPhaseFlip .
+Flips the sign of |11\[u27E9]; symmetric, so it does not matter which qubit is
+the control.
+OpenQASM name:
+.Ql cz .
+.El
+.Pp
+Every component turns into one or more
+.Nm Gate
+values: the matrix to apply, the qubits it acts on, and its OpenQASM name.
+.Nm GateMatrices
+holds the 2x2 matrices of the standard gates
+.Pq Va h , x , z , s
+as
+.Sy Matrix2
+values, the matrix [[a, b], [c, d]] of complex numbers.
+.Pp
+To write your own gate, conform to
+.Sy CircuitComponent
+and return its
+.Nm Gate
+values.
+.Sh EXAMPLES
+The two circuits below are identical:
+.Bd -literal -offset indent
+Circuit(qubits: 2) { H(0); CNOT(0, 1) }
+Circuit(qubits: 2) { Superpose(0); ControlledFlip(0, 1) }
+.Ed
+.Sh ERRORS
+A gate that uses a qubit outside the circuit, or a controlled gate whose
+control and target are the same qubit, stops the program when the circuit is
+built or when the gate is applied.
+.Sh SEE ALSO
+.Xr Circuit 3 ,
+.Xr Grover2 3 ,
+.Xr Quantum 3 ,
+.Xr QuantumState 3
