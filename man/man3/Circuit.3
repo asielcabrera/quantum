@@ -1,0 +1,111 @@
+.Dd December 7, 2026
+.Dt CIRCUIT 3
+.Os
+.Sh NAME
+.Nm Circuit ,
+.Nm Block ,
+.Nm CircuitBuilder ,
+.Nm CircuitComponent
+.Nd build quantum circuits with a SwiftUI-style DSL
+.Sh SYNOPSIS
+.Sy import Quantum
+.Bd -literal -offset indent
+struct Circuit {
+    let qubits: Int
+    let gates: [Gate]
+    init(qubits: Int, @CircuitBuilder _ body: () -> [Gate])
+    func run() -> QuantumState
+    var qasm: String { get }
+}
+
+struct Block: CircuitComponent {
+    init(@CircuitBuilder _ body: () -> [Gate])
+}
+
+protocol CircuitComponent {
+    var gates: [Gate] { get }
+}
+.Ed
+.Sh DESCRIPTION
+A
+.Nm Circuit
+is a number of qubits and the gates applied to them, in order.
+Its body is written with the
+.Nm CircuitBuilder
+result builder, so it accepts one component per line, plus
+.Ic for
+loops,
+.Ic if
+and
+.Ic if/else :
+.Bd -literal -offset indent
+let ghz = Circuit(qubits: 3) {
+    H(0)
+    for q in 1..<3 { CNOT(0, q) }
+}
+.Ed
+.Pp
+Anything that conforms to
+.Nm CircuitComponent
+can appear in a body.
+The standard gates do (see
+.Xr Gate 3 ) ,
+and so does
+.Nm Block ,
+which groups gates into a reusable subcircuit:
+.Bd -literal -offset indent
+let entangle = Block {
+    H(0)
+    CNOT(0, 1)
+}
+.Ed
+.Pp
+To create your own component, conform to
+.Nm CircuitComponent
+and return its
+.Va gates .
+.Ss Members
+.Bl -tag -width "init(qubits:_:)"
+.It Fn init qubits body
+Builds the circuit and validates every gate against the number of qubits.
+.It Fn run
+Simulates the circuit from |00...0\[u27E9] and returns the final
+.Xr QuantumState 3 .
+.It Va qasm
+The circuit as an OpenQASM 3 program that uses the gate names of
+.Pa stdgates.inc
+and measures every qubit at the end.
+It runs on IBM Quantum, Qiskit, Amazon Braket and other OpenQASM 3 tools.
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+let bell = Circuit(qubits: 2) {
+    H(0)
+    CNOT(0, 1)
+}
+print(bell.qasm)
+.Ed
+prints:
+.Bd -literal -offset indent
+OPENQASM 3.0;
+include "stdgates.inc";
+qubit[2] q;
+bit[2] c;
+h q[0];
+cx q[0], q[1];
+c = measure q;
+.Ed
+.Sh ERRORS
+.Fn init
+stops the program if
+.Va qubits
+is less than 1, if a gate uses a qubit outside
+.Ql 0..<qubits ,
+or if a controlled gate uses the same qubit as control and target.
+Circuits are validated when they are built, so errors show up before
+simulating or exporting.
+.Sh SEE ALSO
+.Xr Gate 3 ,
+.Xr Grover2 3 ,
+.Xr Quantum 3 ,
+.Xr QuantumState 3

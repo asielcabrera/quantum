@@ -1,0 +1,49 @@
+.Dd December 7, 2026
+.Dt GROVER2 3
+.Os
+.Sh NAME
+.Nm Grover2
+.Nd Grover's search algorithm for 2 qubits
+.Sh SYNOPSIS
+.Sy import Quantum
+.Bd -literal -offset indent
+enum Grover2 {
+    static func oracle(marking target: Int) -> Block
+    static func diffusion() -> Block
+}
+.Ed
+.Sh DESCRIPTION
+.Nm
+provides the two building blocks of Grover's algorithm over 4 items
+(2 qubits).
+With 4 items, a single iteration finds the marked one with probability 1.
+.Bl -tag -width "diffusion()"
+.It Fn oracle target
+Marks the basis state
+.Va target
+(0 to 3) by flipping the sign of its amplitude.
+The probabilities do not change yet.
+.It Fn diffusion
+Reflects every amplitude about their mean, which moves all the probability
+onto the marked state.
+.El
+.Pp
+Start from an equal superposition (a Hadamard on each qubit), then apply the
+oracle and the diffusion.
+The marked state ends with amplitude -1: the sign is a global phase and does
+not change any probability.
+.Sh EXAMPLES
+Search for |10\[u27E9], which is index 2:
+.Bd -literal -offset indent
+let grover = Circuit(qubits: 2) {
+    H(0)
+    H(1)
+    Grover2.oracle(marking: 2)
+    Grover2.diffusion()
+}
+grover.run().probabilities    // about [0.0, 0.0, 1.0, 0.0]
+.Ed
+.Sh SEE ALSO
+.Xr Circuit 3 ,
+.Xr Gate 3 ,
+.Xr Quantum 3

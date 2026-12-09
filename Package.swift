@@ -12,6 +12,9 @@ let package = Package(
     products: [
         // The simulator, used with `import Quantum`.
         .library(name: "Quantum", targets: ["Quantum"]),
+        // Reports and the tools to build your own, used with `import QuantumReports`
+        // (it re-exports Quantum, so one import is enough).
+        .library(name: "QuantumReports", targets: ["QuantumReports"]),
         // Example program: `swift run QuantumDemo`.
         .executable(name: "QuantumDemo", targets: ["QuantumDemo"]),
     ],
@@ -19,10 +22,19 @@ let package = Package(
         .target(
             name: "Quantum",
             swiftSettings: swiftSettings,
+            linkerSettings: [
+                // `squareRoot()` lowers to libm's `sqrt` in debug builds on Linux.
+                .linkedLibrary("m", .when(platforms: [.linux])),
+            ],
+        ),
+        .target(
+            name: "QuantumReports",
+            dependencies: ["Quantum"],
+            swiftSettings: swiftSettings,
         ),
         .executableTarget(
             name: "QuantumDemo",
-            dependencies: ["Quantum"],
+            dependencies: ["QuantumReports"],
             swiftSettings: swiftSettings,
         ),
         .testTarget(
@@ -31,8 +43,8 @@ let package = Package(
             swiftSettings: swiftSettings,
         ),
         .testTarget(
-            name: "QuantumDemoTests",
-            dependencies: ["QuantumDemo", "Quantum"],
+            name: "QuantumReportsTests",
+            dependencies: ["QuantumReports"],
             swiftSettings: swiftSettings,
         ),
     ]

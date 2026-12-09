@@ -1,0 +1,88 @@
+.Dd December 7, 2026
+.Dt QUANTUMSTATE 3
+.Os
+.Sh NAME
+.Nm QuantumState
+.Nd amplitudes of a set of qubits, gate application and measurement
+.Sh SYNOPSIS
+.Sy import Quantum
+.Bd -literal -offset indent
+struct QuantumState {
+    let qubitCount: Int
+    private(set) var amplitudes: [Complex]
+    var probabilities: [Double] { get }
+
+    init(qubits: Int)
+    mutating func apply(_ gate: Gate)
+    func sample(shots: Int, readoutError: Double = 0) -> [String: Int]
+    func sample<G: RandomNumberGenerator>(shots: Int,
+        readoutError: Double = 0, using generator: inout G) -> [String: Int]
+}
+.Ed
+.Sh DESCRIPTION
+A
+.Nm
+stores one complex amplitude per basis state: 2^n amplitudes for
+.Va n
+qubits.
+Index
+.Va i
+is the basis state
+.Ql Bits.string(i, width: qubitCount) ,
+with qubit 0 on the right.
+.Pp
+Usually you get a state from
+.Fn Circuit.run ,
+but you can also create one and apply gates by hand.
+.Bl -tag -width "probabilities"
+.It Fn init qubits
+Starts in |00...0\[u27E9].
+.It Va amplitudes
+The complex amplitudes, in index order.
+.It Va probabilities
+The probability of measuring each basis state: the squared magnitude of its
+amplitude.
+.It Fn apply gate
+Applies one
+.Sy Gate
+to the state.
+.It Fn sample shots readoutError
+Measures every qubit
+.Va shots
+times and returns how many times each outcome appeared, keyed by its bits,
+for example
+.Ql ["00": 507, "11": 493] .
+Outcomes that never appeared are not in the dictionary.
+.Va readoutError
+is the probability of misreading each bit, which simulates hardware noise.
+.It Fn sample shots readoutError using
+The same, with your own random number generator.
+Pass a seeded generator to get reproducible counts, for example in tests.
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+var state = QuantumState(qubits: 1)
+state.apply(.single(name: "x", matrix: GateMatrices.x, target: 0))
+state.probabilities          // [0.0, 1.0]
+
+var generator = SystemRandomNumberGenerator()
+state.sample(shots: 100, readoutError: 0.1, using: &generator)
+// about ["1": 90, "0": 10]
+.Ed
+.Sh ERRORS
+The program stops with a precondition failure if
+.Fn init
+receives fewer than 1 qubit, if
+.Fn apply
+receives a gate that uses a qubit outside
+.Ql 0..<qubitCount
+or the same qubit as control and target, if
+.Va shots
+is negative, or if
+.Va readoutError
+is outside 0...1.
+.Sh SEE ALSO
+.Xr Circuit 3 ,
+.Xr Gate 3 ,
+.Xr Quantum 3 ,
+.Xr QuantumReports 3

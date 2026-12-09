@@ -1,0 +1,57 @@
+.Dd December 7, 2026
+.Dt MARKDOWNREPORT 3
+.Os
+.Sh NAME
+.Nm MarkdownReport
+.Nd report in GitHub-flavored Markdown
+.Sh SYNOPSIS
+.Sy import QuantumReports
+.Bd -literal -offset indent
+struct MarkdownReport: Report {
+    var output: ReportOutput
+    init(output: ReportOutput = .standardOutput)
+}
+.Ed
+.Sh DESCRIPTION
+.Nm
+writes results as Markdown, ready to paste into a README, an issue or a
+notebook.
+.Bl -tag -width "amplitudes(_:)"
+.It Fn section title
+Writes a blank line and a level-2 heading.
+.It Fn amplitudes state
+Writes a table with the columns State, Amplitude and Probability.
+The vertical bar of each ket is escaped, so it does not end the cell.
+.It Fn counts counts
+Writes a table with the columns Outcome, Count and Frequency, sorted by
+outcome.
+.El
+.Pp
+Numbers are left-aligned in the first column and right-aligned in the others.
+.Nm
+uses only the public tools of
+.Xr QuantumReports 3 ,
+so its source,
+.Pa Sources/QuantumReports/MarkdownReport.swift ,
+is a complete reference for writing your own
+.Xr Report 3 .
+.Sh EXAMPLES
+.Bd -literal -offset indent
+let report = MarkdownReport()
+report.section("Bell")
+report.counts(["00": 3, "11": 1])
+.Ed
+prints:
+.Bd -literal -offset indent
+## Bell
+
+| Outcome | Count | Frequency |
+|:--|--:|--:|
+| 00 | 3 | 0.75 |
+| 11 | 1 | 0.25 |
+.Ed
+.Sh SEE ALSO
+.Xr QuantumDemo 1 ,
+.Xr BasicReport 3 ,
+.Xr QuantumReports 3 ,
+.Xr Report 3

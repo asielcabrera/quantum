@@ -1,0 +1,83 @@
+.Dd December 7, 2026
+.Dt QUANTUMDEMO 1
+.Os
+.Sh NAME
+.Nm QuantumDemo
+.Nd run the example circuits of the Quantum simulator
+.Sh SYNOPSIS
+.Nm
+.Sh DESCRIPTION
+.Nm
+simulates a fixed set of small quantum circuits with the
+.Xr Quantum 3
+library and prints the results with
+.Xr BasicReport 3 .
+It takes no options and reads no input.
+It is meant as a guided tour: each section shows one idea, and the source of
+each circuit lives in
+.Pa Sources/QuantumDemo/QuantumDemo.swift .
+.Pp
+The first line names the table backend in use:
+.Dq TabularData (DataFrame)
+on Apple platforms that provide it, or
+.Dq plain text
+elsewhere.
+Then it prints these sections:
+.Bl -enum
+.It
+.Sy One H: superposition .
+A Hadamard gate puts one qubit into an equal superposition of
+|0\[u27E9] and |1\[u27E9].
+.It
+.Sy Two H: interference .
+A second Hadamard undoes the first one; the amplitudes of |1\[u27E9] cancel out.
+.It
+.Sy Bell state: amplitudes .
+.Ql H(0)
+followed by
+.Ql CNOT(0, 1)
+entangles two qubits: only |00\[u27E9] and |11\[u27E9] remain.
+.It
+.Sy Bell state: 1000 shots .
+Measurement counts from an ideal simulator.
+.It
+.Sy Bell state with 3% readout noise .
+The same measurement, with a 3% chance of misreading each bit, so 01 and 10
+appear too.
+.It
+.Sy 3-qubit GHZ .
+Entanglement of three qubits, built with a loop inside the circuit DSL.
+.It
+.Sy Grover .
+Grover's algorithm over 4 items finds the marked state |10\[u27E9] in one
+iteration.
+.It
+.Sy OpenQASM 3 .
+The Grover circuit exported as an OpenQASM 3 program.
+.It
+.Sy Bell state as Markdown .
+The Bell results again, written by
+.Xr MarkdownReport 3
+instead of
+.Xr BasicReport 3 .
+.El
+.Pp
+Sampling uses the system random number generator, so the counts change from
+one run to the next; the amplitudes do not.
+.Sh EXIT STATUS
+.Ex -std
+.Sh EXAMPLES
+Run the demo from the package directory:
+.Bd -literal -offset indent
+$ swift run QuantumDemo
+.Ed
+.Pp
+Keep only the Markdown section, ready to paste into a document:
+.Bd -literal -offset indent
+$ swift run QuantumDemo | sed -n '/^## /,$p' > bell.md
+.Ed
+.Sh SEE ALSO
+.Xr BasicReport 3 ,
+.Xr MarkdownReport 3 ,
+.Xr Quantum 3 ,
+.Xr QuantumReports 3
