@@ -22,6 +22,10 @@ let package = Package(
         .target(
             name: "Quantum",
             swiftSettings: swiftSettings,
+            linkerSettings: [
+                // `squareRoot()` lowers to libm's `sqrt` in debug builds on Linux.
+                .linkedLibrary("m", .when(platforms: [.linux])),
+            ],
         ),
         .target(
             name: "QuantumReports",
